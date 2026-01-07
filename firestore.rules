@@ -1,0 +1,30 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Notes collection - users can only access their own notes
+    match /notes/{noteId} {
+      // Allow read if the note belongs to the authenticated user
+      allow read: if request.auth != null && 
+                   resource.data.user_id == request.auth.uid;
+      
+      // Allow create if user_id matches authenticated user
+      allow create: if request.auth != null && 
+                     request.resource.data.user_id == request.auth.uid;
+      
+      // Allow update if note belongs to authenticated user
+      allow update: if request.auth != null && 
+                     resource.data.user_id == request.auth.uid;
+      
+      // Allow delete if note belongs to authenticated user
+      allow delete: if request.auth != null && 
+                     resource.data.user_id == request.auth.uid;
+    }
+    
+    // Users collection (if needed)
+    match /users/{userId} {
+      allow read, write: if request.auth != null && 
+                          request.auth.uid == userId;
+    }
+  }
+}
